@@ -65,6 +65,22 @@ Everything below ships together in 0.1.0 (Gabby's call). New ideas go to "Later"
 Later: clues near nests (shed scales, scorch marks, claw-marked trees), sighting times, saddlebags,
 abilities, more colours.
 
+## Branch 26.1.2 (NeoForge 26.1.2, for All the Mods 11)
+
+This branch builds only the NeoForge jar, `0.1.0+neoforge.26.1.2`, for Minecraft 26.1.2 and
+NeoForge 26.1.2.126. Every feature is kept; changes are marked `// 26.1.2:` in code.
+
+- The nest placement registers a `StructurePlacementType` (26.1.2 has no codec-only placement type).
+- The egg's block entity type is built on the loader side (its constructor is private in plain 26.1.2).
+- The egg's loot table copies its colour with a `functions` list (26.1.2 has no `modifier` field).
+- The nest and test-room templates name palette blocks `Name` / `Properties` and carry 26.1.2's data version.
+- A game test reads templates through `getStructureManager()`.
+
+Tests on this branch: the unit tests pass; the NeoForge game tests pass, 31 of 31; a dedicated
+server loads the jar with no problem lines, summons dragons in the Overworld and the End, sets an
+egg with its colour, drops it coloured from its loot table and locates both nest structures.
+Not checked on 26.1.2: anything drawn in a player's game (the model, tint and glow), riding and flight with a real player.
+
 ## Sessions
 
 | Date | Session | What happened |

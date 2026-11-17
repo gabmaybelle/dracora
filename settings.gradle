@@ -18,4 +18,5 @@ rootProject.name = 'dracora'
 // `common` holds the code and assets that don't care which loader they run on. `fabric` and
 // `neoforge` compile those sources straight into their own jars, so there is one codebase and
 // two mod files.
-include 'common', 'fabric', 'neoforge'
+// 26.1.2: this branch builds only the NeoForge 26.1.2 jar (All the Mods 11).
+include 'common', 'neoforge'

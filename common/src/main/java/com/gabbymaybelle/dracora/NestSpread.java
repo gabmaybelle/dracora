@@ -13,10 +13,9 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
-import net.minecraft.world.level.levelgen.structure.placement.AbstractSpreadingStructurePlacement;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType;
-import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
+import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
 
 /**
  * Vanilla's random spread with its distances scaled by {@link Config#nestSpacing}, so the nests'
@@ -35,8 +34,9 @@ public final class NestSpread extends RandomSpreadStructurePlacement {
 			.validate(spread -> spread.usualSpacing <= spread.usualSeparation
 					? DataResult.error(() -> "Spacing has to be larger than separation") : DataResult.success(spread));
 
-	public static final Supplier<MapCodec<? extends StructurePlacement>> TYPE =
-			Services.PLATFORM.register(Registries.STRUCTURE_PLACEMENT, Dracora.id("nest_spread"), () -> CODEC);
+	// 26.1.2: placements register a StructurePlacementType that hands back the codec.
+	public static final Supplier<StructurePlacementType<?>> TYPE =
+			Services.PLATFORM.register(Registries.STRUCTURE_PLACEMENT, Dracora.id("nest_spread"), () -> (StructurePlacementType<NestSpread>) () -> CODEC);
 
 	private final int usualSpacing;
 	private final int usualSeparation;
@@ -90,9 +90,8 @@ public final class NestSpread extends RandomSpreadStructurePlacement {
 	}
 
 	@Override
-	@SuppressWarnings({"unchecked", "rawtypes"})
-	public MapCodec codec() {
-		return CODEC;
+	public StructurePlacementType<?> type() {
+		return TYPE.get();
 	}
 
 	/** Touching the class registers the placement type. */

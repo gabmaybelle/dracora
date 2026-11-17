@@ -128,4 +128,11 @@ public class NeoForgePlatform implements Platform {
 			}
 		}
 	}
+
+	@Override
+	public <T extends net.minecraft.world.level.block.entity.BlockEntity> net.minecraft.world.level.block.entity.BlockEntityType<T> blockEntityType(
+			java.util.function.BiFunction<net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, T> factory,
+			java.util.Set<net.minecraft.world.level.block.Block> blocks) {
+		return new net.minecraft.world.level.block.entity.BlockEntityType<>(factory::apply, blocks);
+	}
 }

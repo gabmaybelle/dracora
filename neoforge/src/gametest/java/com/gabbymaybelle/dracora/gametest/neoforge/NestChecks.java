@@ -100,7 +100,8 @@ final class NestChecks {
 		ServerLevel level = helper.getLevel();
 		BlockPos corner = helper.absolutePos(new BlockPos(0, 1, 0));
 		BlockPos eggAt = corner.offset(4, 1, 4);
-		StructureTemplate nest = level.getStructureTemplateManager().get(Dracora.id(template)).orElse(null);
+		// 26.1.2: the template manager is getStructureManager().
+		StructureTemplate nest = level.getStructureManager().get(Dracora.id(template)).orElse(null);
 		helper.assertTrue(nest != null, "the " + template + " template should be in the jar");
 		helper.assertTrue(nest.getSize().getX() == 9 && nest.getSize().getZ() == 9, "the nest should be nine blocks across (got " + nest.getSize() + ")");
 		nest.placeInWorld(level, corner, corner, new StructurePlaceSettings().setFinalizeEntities(true), level.getRandom(), Block.UPDATE_ALL);

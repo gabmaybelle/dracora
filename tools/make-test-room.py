@@ -11,7 +11,7 @@ from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "neoforge/src/gametest/resources/data/dracora_gametest/structure/room.nbt"
 SIZE = (9, 7, 9)
-DATA_VERSION = 5023  # the version vanilla's 26.3 templates carry
+DATA_VERSION = 4790  # 26.1.2: the version vanilla 26.1.2 carries
 
 
 def tag_name(name):
@@ -45,7 +45,7 @@ root = (
 	+ tag_list("size", 3, ints(SIZE))
 	+ tag_list("entities", 10, [])
 	+ tag_list("blocks", 10, [compound_payload(tag_list("pos", 3, ints((0, 0, 0))), tag_int("state", 0))])
-	+ tag_list("palette", 10, [compound_payload(tag_string("id", "minecraft:air"))])
+	+ tag_list("palette", 10, [compound_payload(tag_string("Name", "minecraft:air"))])
 	+ tag_int("DataVersion", DATA_VERSION)
 	+ b"\x00"
 )

@@ -36,7 +36,7 @@ public final class Eggs {
 					.component(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT.withHidden(DataComponents.DYED_COLOR, true))));
 
 	public static final Supplier<BlockEntityType<?>> BLOCK_ENTITY = Services.PLATFORM.register(Registries.BLOCK_ENTITY_TYPE, ID,
-			() -> new BlockEntityType<>(EggBlockEntity::new, Set.of(BLOCK.get())));
+			() -> Services.PLATFORM.blockEntityType(EggBlockEntity::new, Set.of(BLOCK.get())));
 
 	private Eggs() {
 	}

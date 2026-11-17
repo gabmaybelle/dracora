@@ -38,4 +38,9 @@ public interface Platform {
 
 	/** Puts an item in one of the vanilla creative tabs. */
 	void addToCreativeTab(ResourceKey<CreativeModeTab> tab, Supplier<? extends ItemLike> item);
+
+	/** 26.1.2: a block entity type. Its constructor is private in vanilla here and opened by the loader, so it is built on the loader side. */
+	<T extends net.minecraft.world.level.block.entity.BlockEntity> net.minecraft.world.level.block.entity.BlockEntityType<T> blockEntityType(
+			java.util.function.BiFunction<net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, T> factory,
+			java.util.Set<net.minecraft.world.level.block.Block> blocks);
 }

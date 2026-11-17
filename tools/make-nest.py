@@ -17,7 +17,7 @@ from pathlib import Path
 STRUCTURES = Path(__file__).resolve().parent.parent / "common/src/main/resources/data/dracora/structure"
 SIZE = (9, 2, 9)
 CENTRE = 4
-DATA_VERSION = 5023  # the version vanilla's 26.3 templates carry
+DATA_VERSION = 4790  # 26.1.2: the version vanilla 26.1.2 carries
 
 # Each nest: (file, floor, rim, rim's second block, bed).
 NESTS = [
@@ -114,17 +114,17 @@ def write(file, floor, rim, rim_2, bed):
 		tag_list("blockPos", 3, ints((CENTRE + 2, 1, CENTRE))),
 		tag_compound("nbt", tag_string("id", "dracora:dragon")),
 	)
-	palette = [compound(tag_string("id", block_name)) for block_name in (floor, rim, rim_2, bed, "dracora:dragon_egg")]
+	palette = [compound(tag_string("Name", block_name)) for block_name in (floor, rim, rim_2, bed, "dracora:dragon_egg")]
 	palette.append(compound(
-		tag_string("id", "minecraft:lectern"),
-		tag_compound("properties", tag_string("facing", "west"), tag_string("has_book", "true"), tag_string("powered", "false")),
+		tag_string("Name", "minecraft:lectern"),
+		tag_compound("Properties", tag_string("facing", "west"), tag_string("has_book", "true"), tag_string("powered", "false")),
 	))
 	root = (
 		b"\x0a" + name("")
 		+ tag_list("size", 3, ints(SIZE))
 		+ tag_list("entities", 10, [parent])
 		+ tag_list("blocks", 10, blocks)
-		# 26.x names a palette block "id" (and its state "properties"); the old "Name" loads as air without a word.
+		# 26.1.2: a palette block is "Name" with "Properties" (26.3 renamed them "id" and "properties").
 		+ tag_list("palette", 10, palette)
 		+ tag_int("DataVersion", DATA_VERSION)
 		+ b"\x00"
