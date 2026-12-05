@@ -71,11 +71,6 @@ public class DragonRenderer extends MobRenderer<Dragon, DragonRenderState, Drago
 		return ARGB.opaque(state.colour);
 	}
 
-	@Override
-	protected float getShadowRadius(DragonRenderState state) {
-		return super.getShadowRadius(state) * state.ageScale;
-	}
-
 	/** The vanilla model scaled down to a grown dragon's size, then to the size of the dragon's stage. */
 	@Override
 	protected void scale(DragonRenderState state, PoseStack poseStack) {
