@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1
+
+- A nest's parent that was set down without being set up, as happens when a nest is rebuilt with
+  the place template command or a data pack, now sets itself up: it takes a colour from where it
+  is and guards the egg beside it, so its trust can be earned again. Such a parent used to stay
+  grey, wander off and never trust anyone, and its egg could never be taken. A nest that already
+  has its parent keeps it; a second dragon beside it just takes a colour.
+
 ## 0.2.0
 
 - Dragons are named Dracora in the game: chat, subtitles and the spawn egg say Dracora, matching
