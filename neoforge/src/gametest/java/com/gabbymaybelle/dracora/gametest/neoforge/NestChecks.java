@@ -96,6 +96,78 @@ final class NestChecks {
 		helper.succeed();
 	}
 
+	/**
+	 * The nest's template set down as the place template command does it, which never sets up the
+	 * mobs it places, with its egg unlocked as a data pack might leave it: the dragon has no colour
+	 * and guards nothing at first. Within a couple of seconds it has set itself up as generation
+	 * would have: a colour of this biome's, the egg found, guarded again and coloured, and its home there.
+	 */
+	static void templateParentSettles(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos corner = helper.absolutePos(new BlockPos(0, 1, 0));
+		BlockPos eggAt = corner.offset(4, 1, 4);
+		StructureTemplate nest = level.getStructureTemplateManager().get(Dracora.id("nest")).orElse(null);
+		helper.assertTrue(nest != null, "the nest template should be in the jar");
+		nest.placeInWorld(level, corner, corner, new StructurePlaceSettings(), level.getRandom(), Block.UPDATE_ALL);
+		EggBlockEntity egg = EggBlock.eggAt(level, eggAt);
+		List<Dragon> dragons = helper.getEntities(Dragons.DRAGON.get());
+		helper.assertTrue(egg != null && dragons.size() == 1, "the template should hold an egg and one dragon (got " + dragons.size() + ")");
+		Dragon parent = dragons.getFirst();
+		helper.assertTrue(parent.getColour() == Dragon.NO_COLOUR && !parent.isGuarding(), "a dragon placed by template starts with no colour and guards nothing");
+		egg.setGuarded(false);
+		helper.runAfterDelay(45, () -> {
+			try {
+				System.out.println(TAG + "template nest after 45 ticks: parent " + hex(parent.getColour()) + ", guarding " + parent.isGuarding() + ", nest " + eggAt.equals(parent.nest())
+						+ ", egg guarded " + egg.guarded() + ", egg " + hex(egg.colour()));
+				helper.assertTrue(Birthplace.PLAINS.colours().contains(parent.getColour()), "the dragon should take a colour from where it is, not " + hex(parent.getColour()));
+				helper.assertTrue(parent.isGuarding() && eggAt.equals(parent.nest()), "the dragon should become the parent of the egg beside it");
+				helper.assertTrue(egg.guarded() && egg.colour() == parent.getColour(), "the egg should be guarded again, in its parent's colour");
+				helper.assertTrue(parent.hasHome() && parent.getHomePosition().equals(eggAt), "the parent should stay around its nest");
+			} finally {
+				parent.discard();
+				clear(helper);
+			}
+			helper.succeed();
+		});
+	}
+
+	/**
+	 * A nest that already has its parent, with a second dragon set down beside it with no colour
+	 * (as a rebuilt nest can end up): the second takes a colour but leaves the egg to its parent.
+	 */
+	static void secondDragonLeavesTheNest(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos corner = helper.absolutePos(new BlockPos(0, 1, 0));
+		BlockPos eggAt = corner.offset(4, 1, 4);
+		StructureTemplate nest = level.getStructureTemplateManager().get(Dracora.id("nest")).orElse(null);
+		helper.assertTrue(nest != null, "the nest template should be in the jar");
+		nest.placeInWorld(level, corner, corner, new StructurePlaceSettings().setFinalizeEntities(true), level.getRandom(), Block.UPDATE_ALL);
+		List<Dragon> placed = helper.getEntities(Dragons.DRAGON.get());
+		helper.assertTrue(placed.size() == 1, "the nest should come with one parent (got " + placed.size() + ")");
+		Dragon parent = placed.getFirst();
+		Dragon second = Dragons.DRAGON.get().create(level, EntitySpawnReason.LOAD);
+		helper.assertTrue(second != null, "a second dragon should be made");
+		second.snapTo(eggAt.getX() + 2.5, eggAt.getY(), eggAt.getZ() + 0.5, 0.0F, 0.0F);
+		level.addFreshEntity(second);
+		helper.assertTrue(second.getColour() == Dragon.NO_COLOUR, "the second dragon starts with no colour");
+		helper.runAfterDelay(45, () -> {
+			try {
+				EggBlockEntity egg = EggBlock.eggAt(level, eggAt);
+				System.out.println(TAG + "second dragon after 45 ticks: parent's nest " + eggAt.equals(parent.nest()) + ", second " + hex(second.getColour())
+						+ ", second guarding " + second.isGuarding() + ", egg " + (egg == null ? "gone" : hex(egg.colour())));
+				helper.assertTrue(eggAt.equals(parent.nest()), "the nest's own parent should keep its egg");
+				helper.assertTrue(egg != null && egg.colour() == parent.getColour(), "the egg should wear its own parent's colour");
+				helper.assertTrue(second.getColour() != Dragon.NO_COLOUR, "the second dragon should take a colour");
+				helper.assertFalse(second.isGuarding() || second.nest() != null, "the second dragon should leave the egg to its parent");
+			} finally {
+				parent.discard();
+				second.discard();
+				clear(helper);
+			}
+			helper.succeed();
+		});
+	}
+
 	private static void generates(GameTestHelper helper, String template, Block bed, Block rim, Block rim2, Birthplace expected) {
 		ServerLevel level = helper.getLevel();
 		BlockPos corner = helper.absolutePos(new BlockPos(0, 1, 0));

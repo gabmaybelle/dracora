@@ -58,6 +58,8 @@ public final class DracoraGameTests {
 		FUNCTIONS.put("a_parent_leaves_when_its_egg_is_gone", NestChecks::leaves);
 		FUNCTIONS.put("a_parent_remembers_through_a_save", NestChecks::saves);
 		FUNCTIONS.put("an_end_nest_holds_an_end_egg", NestChecks::endGenerates);
+		FUNCTIONS.put("a_template_parent_sets_itself_up", NestChecks::templateParentSettles);
+		FUNCTIONS.put("a_second_dragon_leaves_the_nest_to_its_parent", NestChecks::secondDragonLeavesTheNest);
 		FUNCTIONS.put("nests_generate_in_their_own_biomes", NestChecks::biomes);
 		FUNCTIONS.put("raw_fish_puts_a_pair_in_love", BreedingChecks::fish);
 		FUNCTIONS.put("fish_never_hurries_growth", BreedingChecks::young);
@@ -110,6 +112,8 @@ public final class DracoraGameTests {
 		test(event, "a_parent_leaves_when_its_egg_is_gone", plain, ROOM, 100);
 		test(event, "a_parent_remembers_through_a_save", plain, ROOM, 60);
 		test(event, "an_end_nest_holds_an_end_egg", plain, ROOM, 100);
+		test(event, "a_template_parent_sets_itself_up", plain, ROOM, 100);
+		test(event, "a_second_dragon_leaves_the_nest_to_its_parent", plain, ROOM, 100);
 		test(event, "nests_generate_in_their_own_biomes", plain, EMPTY, 20);
 		test(event, "raw_fish_puts_a_pair_in_love", plain, ROOM, 60);
 		test(event, "fish_never_hurries_growth", plain, ROOM, 60);

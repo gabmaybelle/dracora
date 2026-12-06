@@ -48,6 +48,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -353,6 +354,35 @@ public class Dragon extends TamableAnimal {
 	}
 
 	/**
+	 * A dragon set down without being set up (a structure template placed by a command or a data
+	 * pack never runs {@link #finalizeSpawn}) has no colour and no nest. On its first step it does
+	 * what generation would have done: it takes a colour from where it is and, if an egg nobody has
+	 * claimed (no colour, no placer) lies beside it and no other parent guards one there, becomes
+	 * that egg's parent. Dragons born any other way always have a colour, so this never touches them.
+	 */
+	private void settleIfUnset(ServerLevel level) {
+		if (getColour() != NO_COLOUR || isTame() || guarding || leaving) {
+			return;
+		}
+		BlockPos here = blockPosition();
+		if (!level.isLoaded(here.offset(-NEST_RADIUS, 0, -NEST_RADIUS)) || !level.isLoaded(here.offset(NEST_RADIUS, 0, NEST_RADIUS))) {
+			return;
+		}
+		setColour(Birthplace.of(level.getBiome(here)).pick(level.getRandom().nextInt()));
+		AABB around = new AABB(here).inflate(NEST_RADIUS * 2.0);
+		if (!level.getEntitiesOfClass(Dragon.class, around, other -> other != this && other.isGuarding()).isEmpty()) {
+			return;
+		}
+		for (BlockPos pos : BlockPos.betweenClosed(here.offset(-NEST_RADIUS, -3, -NEST_RADIUS), here.offset(NEST_RADIUS, 3, NEST_RADIUS))) {
+			EggBlockEntity egg = EggBlock.eggAt(level, pos);
+			if (egg != null && !egg.hasColour() && egg.owner() == null) {
+				guard(pos);
+				return;
+			}
+		}
+	}
+
+	/**
 	 * A parent's look around: if its egg is gone it leaves; otherwise each player nearby either
 	 * scares it or, staying calm, earns a little of its trust (see {@link #notice}).
 	 */
@@ -437,6 +467,7 @@ public class Dragon extends TamableAnimal {
 	@Override
 	protected void customServerAiStep(ServerLevel level) {
 		super.customServerAiStep(level);
+		settleIfUnset(level);
 		if (leaving) {
 			if (++leavingTicks > LEAVE_TICKS) {
 				discard();
